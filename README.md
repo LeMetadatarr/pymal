@@ -4,10 +4,15 @@ pymal is a Python client for [myanimelist.net](https://myanimelist.net) (MAL). I
 
 ## Install
 
+Install from a clone. Do not install `pymal` from PyPI: that is another project.
+
 ```bash
-pip install pymal
-# Optional: curl-cffi for browser-impersonation stealth mode
-pip install pymal[stealth]
+git clone https://github.com/LeMetadatarr/pymal
+cd pymal
+uv venv
+source .venv/bin/activate
+uv pip install --prerelease=allow .
+uv pip install --prerelease=allow ".[stealth]"   # optional: adds curl-cffi browser impersonation
 ```
 
 `PYMAL_TRANSPORT=unblock` selects `unblock_requests.CloudflareSession`. It is off unless you set
@@ -79,7 +84,7 @@ extra, which adds a resumable bulk scraper built on
 [harvestkit](https://github.com/LeMetadatarr/harvestkit):
 
 ```bash
-pip install pymal[harvest]
+uv pip install --prerelease=allow ".[harvest]"   # in the clone
 pymal-harvest                 # or: python -m harvestkit jikan_manga
 ```
 
