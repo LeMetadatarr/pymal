@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.0a1](https://github.com/LeMetadatarr/pymal/tree/0.1.0a1) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymal/compare/0.0.2a1...0.1.0a1)
+
+**Merged pull requests:**
+
+- feat: add unblock\_requests as an opt-in transport [\#3](https://github.com/LeMetadatarr/pymal/pull/3) ([JarbasAl](https://github.com/JarbasAl))
+
 ## [0.0.2a1](https://github.com/LeMetadatarr/pymal/tree/0.0.2a1) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymal/compare/0.0.1a1...0.0.2a1)
