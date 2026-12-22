@@ -30,7 +30,9 @@ Install the optional dependency:
 pip install pymal[stealth]
 ```
 
-When `curl-cffi` is installed, pymal uses it instead of `requests`. `curl-cffi` impersonates the TLS fingerprint of a real browser (Firefox or Chrome), which bypasses MAL's bot detection. Without stealth mode, MAL can return 403 for pages that inspect TLS fingerprints.
+The extra also installs `unblock_requests`. When it is present, pymal uses `unblock_requests.CloudflareSession`, which falls back to the Wayback Machine.
+
+Without `unblock_requests`, when `curl-cffi` is installed, pymal uses it instead of `requests`. `curl-cffi` impersonates the TLS fingerprint of a real browser (Firefox or Chrome), which bypasses MAL's bot detection. Without stealth mode, MAL can return 403 for pages that inspect TLS fingerprints.
 
 pymal selects the best available browser type at session creation time. The install is the only change you need to make.
 

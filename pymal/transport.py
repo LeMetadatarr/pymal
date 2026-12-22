@@ -1,4 +1,4 @@
-"""HTTP transport for myanimelist.net with optional curl-cffi stealth mode."""
+"""HTTP transport for myanimelist.net with optional stealth mode."""
 from __future__ import annotations
 
 import time
@@ -29,12 +29,12 @@ def set_delay(seconds: float) -> None:
 def _make_session() -> Any:
     try:
         from unblock_requests import CloudflareSession  # type: ignore
-
+    except ImportError:
+        pass
+    else:
         session = CloudflareSession(env_prefix="PYMAL", wayback_fallback=True)
         session.headers.update(_HEADERS)
         return session
-    except Exception:
-        pass
 
     try:
         import curl_cffi.requests as cffi_requests  # type: ignore
