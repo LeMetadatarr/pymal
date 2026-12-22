@@ -30,11 +30,36 @@ Install the optional dependency:
 pip install pymal[stealth]
 ```
 
-The extra also installs `unblock_requests`. When it is present, pymal uses `unblock_requests.CloudflareSession`, which falls back to the Wayback Machine.
-
-Without `unblock_requests`, when `curl-cffi` is installed, pymal uses it instead of `requests`. `curl-cffi` impersonates the TLS fingerprint of a real browser (Firefox or Chrome), which bypasses MAL's bot detection. Without stealth mode, MAL can return 403 for pages that inspect TLS fingerprints.
+When `curl-cffi` is installed, pymal uses it instead of `requests`. `curl-cffi` impersonates the TLS fingerprint of a real browser (Firefox or Chrome), which bypasses MAL's bot detection. Without stealth mode, MAL can return 403 for pages that inspect TLS fingerprints.
 
 pymal selects the best available browser type at session creation time. The install is the only change you need to make.
+
+---
+
+## PYMAL_TRANSPORT=unblock
+
+pymal then uses an `unblock_requests.CloudflareSession`. Nothing selects it except this value:
+an installed `unblock_requests` alone changes nothing.
+
+```bash
+pip install pymal[stealth]
+export PYMAL_TRANSPORT=unblock
+```
+
+Use it when MAL answers with a challenge page that the default session cannot pass. To send
+blocked pages to a [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) server, set
+`PYMAL_FLARESOLVERR_URL` and `PYMAL_FLARESOLVERR_FALLBACK=1`.
+
+Limits:
+
+- It recognises Cloudflare and Fastly challenges and generic block pages only. It is not tested
+  against a live MAL block.
+- A detected challenge raises `requests.HTTPError`, and network errors raise
+  `requests.ConnectionError` or `requests.Timeout`.
+- The Wayback Machine is off. `PYMAL_WAYBACK_FALLBACK=1` turns it on, and a failed or blocked
+  request can then return an old archived page.
+- Without `unblock_requests`, the first request raises `ImportError`.
+- `PYMAL_FLARESOLVERR_*` and `PYMAL_WAYBACK_FALLBACK` have an effect with this value only.
 
 ---
 

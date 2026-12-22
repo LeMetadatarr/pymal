@@ -1,56 +1,134 @@
-"""Session selection with and without the optional ``unblock_requests`` package."""
+"""``PYMAL_TRANSPORT``: the default session is unchanged, ``unblock`` is opt-in."""
 import sys
 import types
 
 import pytest
 import requests
+import unblock_requests.session as unblock
 
 from pymal import transport
 
-
-class FakeCloudflare(requests.Session):
-    def __init__(self, **kwargs):
-        super().__init__()
-        self.kwargs = kwargs
+VAR = "PYMAL_TRANSPORT"
+CHALLENGE = b"<html><head><title>Just a moment...</title></head></html>"
+ARCHIVED = "<html>archived</html>"
 
 
-def _install(monkeypatch, cls):
-    module = types.ModuleType("unblock_requests")
-    module.CloudflareSession = cls
-    monkeypatch.setitem(sys.modules, "unblock_requests", module)
+def _page(content, status=200):
+    response = requests.Response()
+    response.status_code = status
+    response._content = content
+    response._content_consumed = True
+    response.headers["Content-Type"] = "text/html"
+    return response
 
 
-def _remove(monkeypatch):
+@pytest.fixture(autouse=True)
+def offline(monkeypatch):
+    """A clean environment, no curl_cffi, and a Wayback Machine that always has a page."""
+    for suffix in ("TRANSPORT", "WAYBACK_FALLBACK", "FLARESOLVERR_URL", "FLARESOLVERR_FALLBACK"):
+        monkeypatch.delenv(VAR.replace("TRANSPORT", suffix), raising=False)
+    monkeypatch.setitem(sys.modules, "curl_cffi", None)
+    monkeypatch.setattr(unblock, "wayback_html", lambda *a, **k: ARCHIVED)
+
+
+def _network(monkeypatch, result):
+    """Make the unblock session's live request return or raise *result*."""
+    def live(self, method, url, **kwargs):
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    monkeypatch.setattr(unblock.CloudflareSession, "_via_curl", live)
+
+
+def _unblock(monkeypatch):
+    monkeypatch.setenv(VAR, "unblock")
+    return transport._make_session()
+
+
+def _fake_curl(monkeypatch, session):
+    curl = types.ModuleType("curl_cffi")
+    curl.requests = types.ModuleType("curl_cffi.requests")
+    curl.requests.Session = session
+    curl.BrowserType = [types.SimpleNamespace(value="firefox120")]
+    monkeypatch.setitem(sys.modules, "curl_cffi", curl)
+    monkeypatch.setitem(sys.modules, "curl_cffi.requests", curl.requests)
+
+
+@pytest.mark.parametrize("installed", [True, False])
+@pytest.mark.parametrize("value", [None, "", "requests", "flaresolverr", "browserless", "wayback"])
+def test_default_session_does_not_depend_on_the_package(monkeypatch, installed, value):
+    if not installed:
+        monkeypatch.setitem(sys.modules, "unblock_requests", None)
+    if value is not None:
+        monkeypatch.setenv(VAR, value)
+    session = transport._make_session()
+    assert type(session) is requests.Session
+    assert session.headers["User-Agent"] == transport._HEADERS["User-Agent"]
+
+
+def test_unblock_without_the_package_names_the_extra(monkeypatch):
     monkeypatch.setitem(sys.modules, "unblock_requests", None)
+    with pytest.raises(ImportError, match=r"pymal\[stealth\]"):
+        _unblock(monkeypatch)
 
 
-def test_extra_present_selects_cloudflare_session(monkeypatch):
-    _install(monkeypatch, FakeCloudflare)
+def test_unblock_is_not_read_as_a_mode_of_the_package(monkeypatch):
+    _network(monkeypatch, _page(b"live"))
+    monkeypatch.setattr(requests.Session, "request",
+                        lambda *a, **k: pytest.fail("the package fell back to plain requests"))
+    assert _unblock(monkeypatch).get("http://site.invalid").content == b"live"
+
+
+@pytest.mark.parametrize("raised, expected", [
+    (type("ConnectionError", (OSError,), {})(), requests.ConnectionError),
+    (type("ReadTimeout", (OSError,), {})(), requests.Timeout),
+    (requests.ConnectionError(), requests.ConnectionError),
+])
+def test_failed_request_raises_and_returns_no_archived_page(monkeypatch, raised, expected):
+    _network(monkeypatch, raised)
+    with pytest.raises(expected):
+        _unblock(monkeypatch).get("http://site.invalid")
+
+
+def test_challenge_raises_the_client_error(monkeypatch):
+    _network(monkeypatch, _page(CHALLENGE))
+    with pytest.raises(requests.HTTPError):
+        _unblock(monkeypatch).get("http://site.invalid")
+
+
+def test_wayback_is_on_only_when_asked(monkeypatch):
+    _network(monkeypatch, _page(CHALLENGE))
+    monkeypatch.setenv(VAR.replace("TRANSPORT", "WAYBACK_FALLBACK"), "1")
+    assert _unblock(monkeypatch).get("http://site.invalid").text == ARCHIVED
+
+
+def test_flaresolverr_fallback_solves_a_blocked_page(monkeypatch):
+    _network(monkeypatch, _page(CHALLENGE))
+    monkeypatch.setattr(unblock.CloudflareSession, "_via_flaresolverr",
+                        lambda self, url, proxy=None: _page(b"solved"))
+    monkeypatch.setenv(VAR.replace("TRANSPORT", "FLARESOLVERR_URL"), "http://solver.invalid")
+    monkeypatch.setenv(VAR.replace("TRANSPORT", "FLARESOLVERR_FALLBACK"), "1")
+    assert _unblock(monkeypatch).get("http://site.invalid").content == b"solved"
+
+
+@pytest.mark.parametrize("installed", [True, False])
+def test_curl_cffi_default_does_not_depend_on_the_package(monkeypatch, installed):
+    if not installed:
+        monkeypatch.setitem(sys.modules, "unblock_requests", None)
+    _fake_curl(monkeypatch, lambda impersonate: types.SimpleNamespace(impersonate=impersonate, headers={}))
     session = transport._make_session()
-    assert type(session) is FakeCloudflare
-    assert session.kwargs == {"env_prefix": "PYMAL", "wayback_fallback": True}
+    assert (session.impersonate, session.headers) == ("firefox120", transport._HEADERS)
+
+
+def test_unblock_keeps_the_headers_but_not_the_user_agent(monkeypatch):
+    session = _unblock(monkeypatch)
     assert session.headers["Referer"] == "https://myanimelist.net/"
-
-def test_extra_absent_selects_fallback(monkeypatch):
-    _remove(monkeypatch)
-    session = transport._make_session()
-    assert type(session) is not FakeCloudflare
-    assert session.headers["Referer"] == "https://myanimelist.net/"
-
-def test_construction_error_is_not_hidden(monkeypatch):
-    def broken(**kwargs):
-        raise ValueError("bad configuration")
-
-    _install(monkeypatch, broken)
-    with pytest.raises(ValueError, match="bad configuration"):
-        transport._make_session()
+    assert session.headers["User-Agent"] != transport._HEADERS["User-Agent"]
 
 
 def test_injected_session_wins(monkeypatch):
-    def forbidden(**kwargs):
-        raise AssertionError("a default session was built")
-
-    _install(monkeypatch, forbidden)
+    monkeypatch.setenv(VAR, "unblock")
     mine = requests.Session()
     monkeypatch.setattr(transport, "_session", mine)
     assert transport.get_session() is mine
