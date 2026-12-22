@@ -53,7 +53,7 @@ def _make_unblock_session() -> Any:
 
     # without an explicit mode the package reads PYMAL_TRANSPORT as its own
     session = Session(mode="curl_cffi", env_prefix="PYMAL")
-    # the package's User-Agent matches the browser it impersonates
+    # pymal's User-Agent names Firefox, and the package impersonates Chrome
     session.headers.update({k: v for k, v in _HEADERS.items() if k != "User-Agent"})
     return session
 
