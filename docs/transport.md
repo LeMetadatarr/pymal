@@ -36,6 +36,36 @@ pymal selects the best available browser type at session creation time. The inst
 
 ---
 
+## PYMAL_TRANSPORT=unblock
+
+pymal then uses an `unblock_requests.CloudflareSession`. Nothing selects it except this value:
+an installed `unblock_requests` alone changes nothing.
+
+```bash
+pip install pymal[stealth]
+export PYMAL_TRANSPORT=unblock
+```
+
+Use it when MAL answers with a challenge page that the default session cannot pass. To send
+blocked pages to a [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) server, set
+`PYMAL_FLARESOLVERR_URL` and `PYMAL_FLARESOLVERR_FALLBACK=1`.
+
+Limits:
+
+- It recognises Cloudflare and Fastly challenges and generic block pages only. It is not tested
+  against a live MAL block.
+- A detected challenge raises `requests.HTTPError`, and network errors raise
+  `requests.ConnectionError` or `requests.Timeout`.
+- A proxy from the environment, `session.proxies` or `proxies=` applies. For the order and the cases
+  where a request can still go direct, see
+  [proxies in unblock_requests](https://github.com/LeMetadatarr/unblock_requests/blob/dev/docs/proxies.md).
+- The Wayback Machine is off. `PYMAL_WAYBACK_FALLBACK=1` turns it on, and a failed or blocked
+  request can then return an old archived page.
+- Without `unblock_requests`, the first request raises `ImportError`.
+- `PYMAL_FLARESOLVERR_*` and `PYMAL_WAYBACK_FALLBACK` have an effect with this value only.
+
+---
+
 ## Using proxies
 
 pymal does not have a built-in proxy setting. Inject proxies by patching the session after creation:

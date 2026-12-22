@@ -10,6 +10,9 @@ pip install pymal
 pip install pymal[stealth]
 ```
 
+`PYMAL_TRANSPORT=unblock` selects `unblock_requests.CloudflareSession`. It is off unless you set
+this value. See [docs/transport.md](docs/transport.md).
+
 ## Quick start
 
 ```python
