@@ -69,7 +69,7 @@ def test_default_session_does_not_depend_on_the_package(monkeypatch, installed, 
 
 def test_unblock_without_the_package_names_the_extra(monkeypatch):
     monkeypatch.setitem(sys.modules, "unblock_requests", None)
-    with pytest.raises(ImportError, match=r"pymal\[stealth\]"):
+    with pytest.raises(ImportError, match=r"pymal\[stealth\] @ git\+https://github\.com/LeMetadatarr/pymal"):
         _unblock(monkeypatch)
 
 

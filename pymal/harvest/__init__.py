@@ -1,6 +1,6 @@
 """Bulk (catalogue-wide) harvesters for pymal, built on the shared harvestkit engine.
 
-This is an opt-in extra (``pip install pymal[harvest]``). Importing this
+This is the opt-in extra ``harvest``. Importing this
 package registers the available sources with harvestkit's registry.
 """
 from __future__ import annotations

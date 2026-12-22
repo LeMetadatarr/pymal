@@ -1,6 +1,6 @@
 # Examples
 
-All scripts require `pip install pymal`. Run from the repository root or any directory where pymal is installed.
+All scripts need pymal, installed [from a clone](../docs/quickstart.md#install). Run from the repository root or any directory where pymal is installed.
 
 | File | Description |
 |------|-------------|

@@ -35,7 +35,9 @@ def _make_unblock_session() -> Any:
         from unblock_requests import CloudflareSession  # type: ignore
     except ImportError as e:
         raise ImportError("PYMAL_TRANSPORT=unblock needs unblock_requests: "
-                          "pip install 'pymal[stealth]'") from e
+                          "uv pip install --prerelease=allow "
+                          "'pymal[stealth] @ git+https://github.com/LeMetadatarr/pymal'. "
+                          "The pymal package on PyPI is another project.") from e
 
     class Session(CloudflareSession):
         def request(self, method, url, **kwargs):

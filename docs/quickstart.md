@@ -4,14 +4,20 @@ pymal is a Python scraper for [MyAnimeList](https://myanimelist.net) (MAL). It f
 
 ## Install
 
+Install from a clone. Do not install `pymal` from PyPI: that is another project.
+
 ```bash
-pip install pymal
+git clone https://github.com/LeMetadatarr/pymal
+cd pymal
+uv venv
+source .venv/bin/activate
+uv pip install --prerelease=allow .
 ```
 
 For stealth mode (bypasses bot detection using `curl-cffi`):
 
 ```bash
-pip install pymal[stealth]
+uv pip install --prerelease=allow ".[stealth]"   # in the clone
 ```
 
 ## Five-minute guide

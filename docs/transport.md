@@ -24,10 +24,10 @@ Destroys the current HTTP session and forces a new one to be created on the next
 
 ## curl-cffi stealth mode
 
-Install the optional dependency:
+Install the optional dependency from your [clone](quickstart.md#install) of pymal:
 
 ```bash
-pip install pymal[stealth]
+uv pip install --prerelease=allow ".[stealth]"   # in the clone
 ```
 
 When `curl-cffi` is installed, pymal uses it instead of `requests`. `curl-cffi` impersonates the TLS fingerprint of a real browser (Firefox or Chrome), which bypasses MAL's bot detection. Without stealth mode, MAL can return 403 for pages that inspect TLS fingerprints.
@@ -42,7 +42,7 @@ pymal then uses an `unblock_requests.CloudflareSession`. Nothing selects it exce
 an installed `unblock_requests` alone changes nothing.
 
 ```bash
-pip install pymal[stealth]
+uv pip install --prerelease=allow ".[stealth]"   # in the clone
 export PYMAL_TRANSPORT=unblock
 ```
 
