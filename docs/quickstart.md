@@ -1,4 +1,11 @@
 # Quickstart
+<!-- agent-hint
+covers: first calls
+source: pymal/__init__.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 pymal is a Python scraper for [MyAnimeList](https://myanimelist.net) (MAL). It fetches and parses HTML pages and JSON list endpoints from MAL, and returns typed Python dataclasses. It needs no API key.
 
@@ -14,7 +21,7 @@ source .venv/bin/activate
 uv pip install --prerelease=allow .
 ```
 
-For stealth mode (bypasses bot detection using `curl-cffi`):
+For `curl-cffi`:
 
 ```bash
 uv pip install --prerelease=allow ".[stealth]"   # in the clone
@@ -22,9 +29,11 @@ uv pip install --prerelease=allow ".[stealth]"   # in the clone
 
 ## Five-minute guide
 
+The calls below send requests to MyAnimeList.
+
 ### Search for an anime
 
-```python
+```py
 import pymal
 
 results = pymal.search_anime("cowboy bebop")
@@ -34,7 +43,7 @@ for card in results[:3]:
 
 ### Get full detail
 
-```python
+```py
 anime = pymal.get_anime(1)
 print(anime.title)
 print(anime.synopsis[:200])
@@ -48,7 +57,7 @@ for char in anime.characters[:3]:
 
 `AnimeCard` and `MangaCard` have a `.get()` method that fetches the full detail object:
 
-```python
+```py
 cards = pymal.search_anime("attack on titan")
 first = cards[0].get()
 print(first.title, first.episodes)
@@ -56,7 +65,7 @@ print(first.title, first.episodes)
 
 ### User data
 
-```python
+```py
 profile = pymal.get_user_profile("Xinil")
 print(profile.anime_stats.completed)
 print([a.title for a in profile.favorites.anime])
@@ -64,9 +73,9 @@ print([a.title for a in profile.favorites.anime])
 
 ### Convert to dict
 
-Every model exposes `.as_dict`:
+Every model has the property `as_dict`:
 
-```python
+```py
 d = pymal.get_anime(1).as_dict
 import json
 print(json.dumps(d, indent=2, default=str))
@@ -76,15 +85,15 @@ print(json.dumps(d, indent=2, default=str))
 
 **Rate limiting.** MAL blocks scrapers that send too many requests per second. The default delay between requests is 1.5 seconds. Increase it for bulk operations:
 
-```python
+```py
 pymal.set_delay(3.0)
 ```
 
-**Bot detection / 403 errors.** MAL detects headless requests. Install `pymal[stealth]` to use `curl-cffi`, which impersonates the TLS fingerprint of a real browser. If you still get blocked, run `pymal.reset_session()` and retry after a few minutes.
+**403 errors.** The extra `stealth` adds `curl-cffi`, which has the TLS fingerprint of a browser. See [transport](transport.md).
 
 **Missing fields.** Many fields on detail pages can be `None` or an empty string when MAL has not filled them in. Guard against `None` before you use numeric fields such as `score`, `episodes`, and `ranked`.
 
 **Pagination.** Search and top-list endpoints return one page at a time. Pass `page=2`, `page=3`, and so on to get more results. User lists paginate automatically through `iter_user_anime_list`.
 
 ---
-[Home](../README.md) · [Anime endpoints →](anime.md)
+[← Prev](index.md) · [Home](index.md) · [Next →](anime.md)

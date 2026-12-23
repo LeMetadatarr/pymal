@@ -1,8 +1,15 @@
 # Manga Endpoints
+<!-- agent-hint
+covers: manga pages, search, lists
+source: pymal/manga.py, pymal/listing.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 ## get_manga(mal_id)
 
-```python
+```py
 manga = pymal.get_manga(2)
 print(manga.title, manga.score)
 print("Authors:", [(a.name, a.role) for a in manga.authors])
@@ -14,7 +21,7 @@ Returns `Manga`. All fields are documented in [models.md](models.md).
 
 ## search_manga(query, page, type, status)
 
-```python
+```py
 results = pymal.search_manga("berserk")
 results = pymal.search_manga("romance", page=2, type=1)
 ```
@@ -53,9 +60,9 @@ Returns `List[MangaCard]`.
 
 ## top_manga(type, page)
 
-```python
+```py
 top = pymal.top_manga()
-novels = pymal.top_manga(type="novel")
+novels = pymal.top_manga(type="novels")
 ```
 
 Returns `List[MangaCard]`.
@@ -78,12 +85,23 @@ Returns `List[MangaCard]`.
 
 ## manga_genre(genre_id, genre_name, page)
 
-```python
+```py
 action = pymal.manga_genre(1, "Action")
 page2 = pymal.manga_genre(1, "Action", page=2)
 ```
 
 Returns `List[MangaCard]`.
+
+`iter_manga_genre(genre_id, genre_name="")` gives all pages of a genre. `iter_top_manga(type="all")` gives all of a top list.
+
+## More pages and magazines
+
+| Call | Result |
+| :--- | :--- |
+| `get_manga_pictures(mal_id)` | list of image addresses |
+| `get_manga_news(mal_id)` | list of `NewsEntry` |
+| `get_magazine_manga(magazine_id, magazine_name="", page=1)` | one page of `MangaCard` |
+| `iter_magazine_manga(magazine_id, magazine_name="")` | all pages |
 
 ### Manga genre IDs
 
@@ -116,4 +134,4 @@ Returns `List[MangaCard]`.
 | 83 | Workplace | | | | |
 
 ---
-[← Anime endpoints](anime.md) · [Home](../README.md) · [Characters and people endpoints →](characters_people.md)
+[← Prev](anime.md) · [Home](index.md) · [Next →](characters_people.md)

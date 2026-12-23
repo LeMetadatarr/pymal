@@ -1,4 +1,11 @@
 # Data Models
+<!-- agent-hint
+covers: fields of the models
+source: pymal/models.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 All public types are importable directly from `pymal`. This page lists every field on every model, grouped by the endpoint that returns it.
 
@@ -6,7 +13,7 @@ All public types are importable directly from `pymal`. This page lists every fie
 
 Most search, top, and listing functions return "card" objects: lightweight summaries with a subset of fields. Call `.get()` on any card to fetch the full detail object with one HTTP request.
 
-```python
+```py
 cards = pymal.search_anime("bebop")
 anime = cards[0].get()       # fetches full Anime object
 ```
@@ -17,7 +24,7 @@ Card types: `AnimeCard`, `MangaCard`, `CharacterCard`, `PersonCard`.
 
 Every model exposes `.as_dict` (a property, not a method call). Nested objects are recursively serialized.
 
-```python
+```py
 d = anime.as_dict
 print(d["genres"])
 print(d["characters"][0]["name"])
@@ -29,18 +36,18 @@ print(d["characters"][0]["name"])
 
 `AnimeCard` is the summary returned by search, top, and listing functions.
 
-| Field | Type | Description | Example |
-|-------|------|-------------|---------|
-| `mal_id` | `int` | MAL numeric ID | `1` |
-| `title` | `str` | Primary title | `"Cowboy Bebop"` |
-| `url` | `str` | MAL page URL | `"https://myanimelist.net/anime/1"` |
-| `image_url` | `str` | Cover image CDN URL | `"https://cdn.myanimelist.net/..."` |
-| `score` | `Optional[float]` | Community score 1 to 10, `None` if not scored | `8.75` |
-| `type` | `str` | Format string | `"TV"` |
-| `episodes` | `Optional[int]` | Episode count, `None` if unknown | `26` |
-| `status` | `str` | Airing status | `"Finished Airing"` |
-| `season` | `str` | Season string | `"spring 1998"` |
-| `members` | `Optional[int]` | List member count | `620000` |
+| Field | Type | Description |
+|-------|------|-------------|
+| `mal_id` | `int` | MAL numeric ID |
+| `title` | `str` | Primary title |
+| `url` | `str` | MAL page URL |
+| `image_url` | `str` | Cover image CDN URL |
+| `score` | `Optional[float]` | Community score 1 to 10, `None` if not scored |
+| `type` | `str` | Format string |
+| `episodes` | `Optional[int]` | Episode count, `None` if unknown |
+| `status` | `str` | Airing status |
+| `season` | `str` | Season string |
+| `members` | `Optional[int]` | List member count |
 
 `.get()` returns `Anime`.
 
@@ -50,38 +57,39 @@ print(d["characters"][0]["name"])
 
 `Anime` is the full detail object returned by `get_anime`. It extends everything in `AnimeCard` plus:
 
-| Field | Type | Description | Example |
-|-------|------|-------------|---------|
-| `english_title` | `str` | English title, empty if none | `"Cowboy Bebop"` |
-| `japanese_title` | `str` | Japanese title | `"カウボーイビバップ"` |
-| `synonyms` | `List[str]` | Alternative titles | `["CB"]` |
-| `aired_from` | `str` | First air date string | `"Apr 3, 1998"` |
-| `aired_to` | `str` | Last air date string, empty if ongoing | `"Apr 24, 1999"` |
-| `year` | `Optional[int]` | Premiere year | `1998` |
-| `broadcast` | `str` | Broadcast schedule | `"Saturdays at 01:00"` |
-| `producers` | `List[str]` | Producer names | `["Bandai Visual"]` |
-| `licensors` | `List[str]` | Licensor names | `["Funimation"]` |
-| `studios` | `List[str]` | Studio names | `["Sunrise"]` |
-| `source` | `str` | Source material | `"Original"` |
-| `genres` | `List[str]` | Genre names | `["Action", "Sci-Fi"]` |
-| `themes` | `List[str]` | Theme names | `["Space"]` |
-| `demographics` | `List[str]` | Demographic names | `["Seinen"]` |
-| `duration` | `str` | Episode duration | `"24 min. per ep."` |
-| `rating` | `str` | Age rating | `"R - 17+"` |
-| `score` | `Optional[float]` | Score, `None` if unscored | `8.75` |
-| `scored_by` | `Optional[int]` | Number of scorers | `400000` |
-| `ranked` | `Optional[int]` | All-time rank, `None` if unranked | `39` |
-| `popularity` | `Optional[int]` | Popularity rank | `39` |
-| `members` | `Optional[int]` | Members count | `620000` |
-| `favorites` | `Optional[int]` | Favorites count | `70000` |
-| `synopsis` | `str` | Plot synopsis | `"In the year 2071..."` |
-| `background` | `str` | Background/production notes, often empty | `""` |
-| `related` | `Dict[str, List[RelatedEntry]]` | Related entries grouped by relation type | `{"Sequel": [...]}` |
-| `characters` | `List[CharacterRole]` | Main/supporting characters with VA | `[...]` |
-| `staff` | `List[StaffRole]` | Staff credits | `[...]` |
-| `opening_themes` | `List[str]` | OP theme song titles | `["Tank!"]` |
-| `ending_themes` | `List[str]` | ED theme song titles | `["The Real Folk Blues"]` |
-| `trailer_url` | `str` | YouTube trailer URL, empty if none | `"https://youtube.com/..."` |
+| Field | Type | Description |
+|-------|------|-------------|
+| `english_title` | `str` | English title, empty if none |
+| `japanese_title` | `str` | Japanese title |
+| `synonyms` | `List[str]` | Alternative titles |
+| `aired_from` | `str` | First air date string |
+| `aired_to` | `str` | Last air date string, empty if ongoing |
+| `year` | `Optional[int]` | Premiere year |
+| `broadcast` | `str` | Broadcast schedule |
+| `producers` | `List[str]` | Producer names |
+| `licensors` | `List[str]` | Licensor names |
+| `studios` | `List[str]` | Studio names |
+| `source` | `str` | Source material |
+| `genres` | `List[str]` | Genre names |
+| `themes` | `List[str]` | Theme names |
+| `demographics` | `List[str]` | Demographic names |
+| `duration` | `str` | Episode duration |
+| `rating` | `str` | Age rating |
+| `score` | `Optional[float]` | Score, `None` if unscored |
+| `scored_by` | `Optional[int]` | Number of scorers |
+| `ranked` | `Optional[int]` | All-time rank, `None` if unranked |
+| `popularity` | `Optional[int]` | Popularity rank |
+| `members` | `Optional[int]` | Members count |
+| `favorites` | `Optional[int]` | Favorites count |
+| `synopsis` | `str` | Plot synopsis |
+| `background` | `str` | Background/production notes, often empty |
+| `studio_ids`, `producer_ids` | `Dict[str, int]` | MAL id of each name |
+| `related` | `Dict[str, List[RelatedEntry]]` | Related entries grouped by relation type |
+| `characters` | `List[CharacterRole]` | Main/supporting characters with VA |
+| `staff` | `List[StaffRole]` | Staff credits |
+| `opening_themes` | `List[str]` | OP theme song titles |
+| `ending_themes` | `List[str]` | ED theme song titles |
+| `trailer_url` | `str` | YouTube trailer URL, empty if none |
 
 ---
 
@@ -89,18 +97,18 @@ print(d["characters"][0]["name"])
 
 `MangaCard` is the summary returned by `search_manga`, `top_manga`, and `manga_genre`.
 
-| Field | Type | Description | Example |
-|-------|------|-------------|---------|
-| `mal_id` | `int` | MAL numeric ID | `2` |
-| `title` | `str` | Primary title | `"Berserk"` |
-| `url` | `str` | MAL page URL | `"https://myanimelist.net/manga/2"` |
-| `image_url` | `str` | Cover image URL | `"https://cdn.myanimelist.net/..."` |
-| `score` | `Optional[float]` | Score, `None` if unscored | `9.47` |
-| `type` | `str` | Format | `"Manga"` |
-| `volumes` | `Optional[int]` | Volume count | `41` |
-| `chapters` | `Optional[int]` | Chapter count | `374` |
-| `status` | `str` | Publishing status | `"Finished"` |
-| `members` | `Optional[int]` | Members count | `580000` |
+| Field | Type | Description |
+|-------|------|-------------|
+| `mal_id` | `int` | MAL numeric ID |
+| `title` | `str` | Primary title |
+| `url` | `str` | MAL page URL |
+| `image_url` | `str` | Cover image URL |
+| `score` | `Optional[float]` | Score, `None` if unscored |
+| `type` | `str` | Format |
+| `volumes` | `Optional[int]` | Volume count |
+| `chapters` | `Optional[int]` | Chapter count |
+| `status` | `str` | Publishing status |
+| `members` | `Optional[int]` | Members count |
 
 `.get()` returns `Manga`.
 
@@ -110,27 +118,28 @@ print(d["characters"][0]["name"])
 
 `Manga` is the full detail object returned by `get_manga`. It extends `MangaCard` plus:
 
-| Field | Type | Description | Example |
-|-------|------|-------------|---------|
-| `english_title` | `str` | English title | `"Berserk"` |
-| `japanese_title` | `str` | Japanese title | `"ベルセルク"` |
-| `synonyms` | `List[str]` | Alternative titles | `[]` |
-| `published_from` | `str` | Start publish date | `"Aug 25, 1989"` |
-| `published_to` | `str` | End publish date | `"Jul 26, 2021"` |
-| `genres` | `List[str]` | Genres | `["Action", "Dark Fantasy"]` |
-| `themes` | `List[str]` | Themes | `["Gore", "Mythology"]` |
-| `demographics` | `List[str]` | Demographics | `["Seinen"]` |
-| `score` | `Optional[float]` | Score | `9.47` |
-| `scored_by` | `Optional[int]` | Number of scorers | `220000` |
-| `ranked` | `Optional[int]` | Rank | `1` |
-| `popularity` | `Optional[int]` | Popularity rank | `16` |
-| `members` | `Optional[int]` | Members | `580000` |
-| `favorites` | `Optional[int]` | Favorites | `140000` |
-| `synopsis` | `str` | Synopsis | `"Guts is a lone mercenary..."` |
-| `background` | `str` | Background notes | `""` |
-| `authors` | `List[AuthorRole]` | Author entries with roles | `[...]` |
-| `serialization` | `List[str]` | Magazine names | `["Young Animal"]` |
-| `related` | `Dict[str, List[RelatedEntry]]` | Related entries | `{}` |
+| Field | Type | Description |
+|-------|------|-------------|
+| `english_title` | `str` | English title |
+| `japanese_title` | `str` | Japanese title |
+| `synonyms` | `List[str]` | Alternative titles |
+| `published_from` | `str` | Start publish date |
+| `published_to` | `str` | End publish date |
+| `genres` | `List[str]` | Genres |
+| `themes` | `List[str]` | Themes |
+| `demographics` | `List[str]` | Demographics |
+| `score` | `Optional[float]` | Score |
+| `scored_by` | `Optional[int]` | Number of scorers |
+| `ranked` | `Optional[int]` | Rank |
+| `popularity` | `Optional[int]` | Popularity rank |
+| `members` | `Optional[int]` | Members |
+| `favorites` | `Optional[int]` | Favorites |
+| `synopsis` | `str` | Synopsis |
+| `background` | `str` | Background notes |
+| `authors` | `List[AuthorRole]` | Author entries with roles |
+| `author_ids` | `Dict[str, int]` | MAL id of each author |
+| `serialization` | `List[str]` | Magazine names |
+| `related` | `Dict[str, List[RelatedEntry]]` | Related entries |
 
 ---
 
@@ -138,15 +147,15 @@ print(d["characters"][0]["name"])
 
 `CharacterCard` is the summary returned by `search_characters`.
 
-| Field | Type | Description | Example |
-|-------|------|-------------|---------|
-| `mal_id` | `int` | MAL character ID | `1` |
-| `name` | `str` | Character name | `"Spike Spiegel"` |
-| `url` | `str` | Character page URL | `"https://myanimelist.net/character/1"` |
-| `image_url` | `str` | Character image | `"https://cdn.myanimelist.net/..."` |
-| `anime_count` | `int` | Number of anime appearances | `1` |
-| `manga_count` | `int` | Number of manga appearances | `0` |
-| `favorites` | `int` | Favorites count | `45000` |
+| Field | Type | Description |
+|-------|------|-------------|
+| `mal_id` | `int` | MAL character ID |
+| `name` | `str` | Character name |
+| `url` | `str` | Character page URL |
+| `image_url` | `str` | Character image |
+| `anime_count` | `int` | Number of anime appearances |
+| `manga_count` | `int` | Number of manga appearances |
+| `favorites` | `int` | Favorites count |
 
 `.get()` returns `Character`.
 
@@ -356,6 +365,19 @@ Same shape, with `reading` / `plan_to_read` / `days_read` instead of anime equiv
 
 ---
 
+## Other types
+
+| Type | Fields |
+| :--- | :--- |
+| `AnimeScoreStats` | `score_1` to `score_10`, `watching`, `completed`, `on_hold`, `dropped`, `plan_to_watch`. Also `total_scored` and `scores` |
+| `AnimeVideo` | `title`, `url`, `thumbnail_url`, `video_type` |
+| `NewsEntry` | `title`, `url`, `author`, `date`, `intro`, `image_url`, `comments` |
+| `ExternalIds` | `mal_id`, `anilist_id`, `anidb_id`, `imdb`, `tmdb_tv`, `tvdb`, `extra`. See [ids of other services](arm.md) |
+
+`ExternalIds` is in `pymal.models`.
+
+---
+
 ## Supporting types
 
 These types appear nested inside the models above.
@@ -473,4 +495,4 @@ Each entry is one user review, from `get_anime_reviews`.
 Fields: `anime_title`/`manga_title`, `anime_url`/`manga_url`, `image_url`, `role`.
 
 ---
-[← User endpoints](user.md) · [Home](../README.md) · [Transport and HTTP configuration →](transport.md)
+[← Prev](user.md) · [Home](index.md) · [Next →](transport.md)
