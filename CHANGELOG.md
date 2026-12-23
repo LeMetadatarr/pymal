@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2a3](https://github.com/LeMetadatarr/pymal/tree/0.1.2a3) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymal/compare/0.1.2a2...0.1.2a3)
+
+**Merged pull requests:**
+
+- docs: the run command of the manga harvester [\#19](https://github.com/LeMetadatarr/pymal/pull/19) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.2a2](https://github.com/LeMetadatarr/pymal/tree/0.1.2a2) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymal/compare/0.1.2a1...0.1.2a2)
