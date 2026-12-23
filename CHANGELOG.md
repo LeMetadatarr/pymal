@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3a1](https://github.com/LeMetadatarr/pymal/tree/0.1.3a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymal/compare/0.1.2a3...0.1.3a1)
+
+**Merged pull requests:**
+
+- fix: require harvestkit 0.4.1a1 [\#21](https://github.com/LeMetadatarr/pymal/pull/21) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.2a3](https://github.com/LeMetadatarr/pymal/tree/0.1.2a3) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymal/compare/0.1.2a2...0.1.2a3)
