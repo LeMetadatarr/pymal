@@ -113,7 +113,7 @@ def anime_genre(genre_id: int, genre_name: str = "", page: int = 1) -> List[Anim
 
     Common genre IDs: 1=Action, 2=Adventure, 4=Comedy, 8=Drama, 9=Ecchi,
     10=Fantasy, 12=Hentai, 14=Horror, 22=Romance, 24=Sci-Fi, 37=Supernatural.
-    Full list in docs/anime.md.
+    The address of a genre on the site holds its id.
     """
     slug = f"{genre_id}/{genre_name}" if genre_name else str(genre_id)
     html = get_html(f"{BASE_URL}/anime/genre/{slug}?p=1&page={page}")

@@ -11,7 +11,7 @@ All public types are importable directly from `pymal`. This page lists every fie
 
 ## Card vs full model pattern
 
-Most search, top, and listing functions return "card" objects: lightweight summaries with a subset of fields. Call `.get()` on any card to fetch the full detail object with one HTTP request.
+Most search, top, and listing functions return "card" objects: lightweight summaries with a subset of fields. Call `.get()` on any card to fetch the full detail object. It sends one request, and two for an anime.
 
 ```py
 cards = pymal.search_anime("bebop")
@@ -402,7 +402,7 @@ These types appear nested inside the models above.
 | `role` | `str` | `"Main"` or `"Supporting"` |
 | `voice_actor_name` | `str` | Japanese VA name, empty if none |
 | `va_url` | `str` | VA profile URL |
-| `va_image_url` | `str` | VA photo URL |
+| `va_image_url` | `str` | always empty |
 
 ### StaffRole (in Anime.staff)
 

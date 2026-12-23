@@ -74,7 +74,7 @@ print(ids.mal_id, ids.imdb, ids.extra)
 
 ## Manga catalogue
 
-The extra `harvest` adds the command `pymal-harvest`. It reads the manga catalogue of the [Jikan](https://api.jikan.moe) v4 API into a JSON Lines file, and continues after a stop. It takes `--output`, `--limit` and `--delay`, and it uses [harvestkit](https://github.com/LeMetadatarr/harvestkit).
+The extra `harvest` adds the command `pymal-harvest`. It reads the manga catalogue of the [Jikan](https://api.jikan.moe) v4 API into a JSON Lines file, and continues after a stop. It takes `--output`, `--limit` and `--delay`. `--output` is a folder. The default is `~/.cache/metadatarr/scrapers`. It uses [harvestkit](https://github.com/LeMetadatarr/harvestkit).
 
 ```bash
 uv pip install --prerelease=allow ".[harvest]"

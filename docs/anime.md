@@ -163,7 +163,7 @@ action = pymal.anime_genre(1, "Action")
 page2 = pymal.anime_genre(1, "Action", page=2)
 ```
 
-Returns `List[AnimeCard]`. `genre_name` is used only in the URL construction and can be any slug string; the canonical slugs are listed below.
+Returns `List[AnimeCard]`. `genre_name` is used only in the address, and can be empty.
 
 `iter_anime_genre(genre_id, genre_name="")` gives all pages of a genre. `top_anime` has the iterator `iter_top_anime(type="all")`.
 
@@ -186,36 +186,10 @@ Returns `List[AnimeCard]`. `genre_name` is used only in the URL construction and
 | `recent_reviews(type="anime", page=1)` | list of `dict`, also for `"manga"` |
 | `recent_recommendations(type="anime", page=1)` | list of `dict`, also for `"manga"` |
 
-### Anime genre IDs
+### Anime genre ids
 
-| ID | Genre | ID | Genre | ID | Genre |
-|----|-------|----|-------|----|-------|
-| 1 | Action | 2 | Adventure | 4 | Comedy |
-| 5 | Avant Garde | 7 | Mystery | 8 | Drama |
-| 9 | Ecchi | 10 | Fantasy | 11 | Game |
-| 13 | Historical | 14 | Horror | 15 | Kids |
-| 17 | Martial Arts | 18 | Mecha | 19 | Music |
-| 20 | Parody | 21 | Samurai | 22 | Romance |
-| 23 | School | 24 | Sci-Fi | 25 | Shoujo |
-| 26 | Girls Love | 27 | Shounen | 28 | Boys Love |
-| 29 | Space | 30 | Sports | 31 | Super Power |
-| 32 | Vampire | 35 | Harem | 36 | Slice of Life |
-| 37 | Supernatural | 38 | Military | 39 | Police |
-| 40 | Psychological | 41 | Suspense | 42 | Seinen |
-| 43 | Josei | 44 | Shoujo Ai (deprecated alias) | 45 | Shounen Ai (deprecated alias) |
-| 46 | Erotica | 47 | Adult Cast | 48 | Anthropomorphic |
-| 49 | CGDCT | 50 | Childcare | 51 | Combat Sports |
-| 52 | Delinquents | 53 | Detective | 54 | Educational |
-| 55 | Gag Humor | 56 | Gore | 57 | High Stakes Game |
-| 58 | Idols (Female) | 59 | Idols (Male) | 60 | Isekai |
-| 61 | Iyashikei | 62 | Love Polygon | 63 | Magical Sex Shift |
-| 64 | Mahou Shoujo | 65 | Medical | 66 | Military (theme) |
-| 67 | Mythology | 68 | Organized Crime | 69 | Otaku Culture |
-| 70 | Performing Arts | 71 | Pets | 72 | Racing |
-| 73 | Reincarnation | 74 | Reverse Harem | 75 | Romantic Subtext |
-| 76 | Showbiz | 77 | Survival | 78 | Team Sports |
-| 79 | Time Travel | 80 | Vampire (theme) | 81 | Video Game |
-| 82 | Visual Arts | 83 | Workplace |
+The address of a genre on the site holds its id: `/anime/genre/46/Award_Winning` is 46. Some ids are 1 Action, 24 Sci-Fi, 29 Space, 46 Award Winning and 50 Adult Cast.
+
 
 ---
 [← Prev](quickstart.md) · [Home](index.md) · [Next →](manga.md)
