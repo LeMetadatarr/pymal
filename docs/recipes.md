@@ -1,8 +1,17 @@
 # Recipes
+<!-- agent-hint
+covers: longer tasks
+source: pymal/__init__.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
+
+All recipes send requests to MyAnimeList.
 
 ## Export a user's full anime watchlist to JSON and CSV
 
-```python
+```py
 import csv
 import json
 import pymal
@@ -27,7 +36,7 @@ print(f"Exported {len(rows)} entries")
 
 ## Cross-reference a user's list against top-250
 
-```python
+```py
 import pymal
 
 username = "Xinil"
@@ -37,8 +46,10 @@ watched_ids = {
     if e.status in (1, 2)
 }
 
-top = pymal.top_anime()
-for i, card in enumerate(top[:250], 1):
+top = []
+for page in range(1, 6):          # 50 entries a page
+    top.extend(pymal.top_anime(page=page))
+for i, card in enumerate(top, 1):
     if card.mal_id not in watched_ids:
         print(f"#{i:3d}  {card.title}  (score: {card.score})")
 ```
@@ -47,7 +58,7 @@ for i, card in enumerate(top[:250], 1):
 
 ## Scrape all seasonal anime for a year
 
-```python
+```py
 import pymal
 
 year = 2024
@@ -62,13 +73,14 @@ for season in ("winter", "spring", "summer", "fall"):
 
 ## Find all anime by a specific studio
 
-The top and genre listing pages include studio names on `SeasonalAnimeCard`. To search by studio, iterate genre or top pages and filter:
+An `AnimeCard` of a top list has no studios. Fetch each title, and filter. For one studio with a known id, use `get_producer_anime`.
 
-```python
+```py
 import pymal
 
 studio = "Madhouse"
 found = []
+pymal.set_delay(2.0)
 for page in range(1, 6):
     cards = pymal.top_anime(page=page)
     if not cards:
@@ -77,7 +89,6 @@ for page in range(1, 6):
         anime = card.get()
         if studio in anime.studios:
             found.append(anime)
-        pymal.set_delay(2.0)
 
 for a in found:
     print(a.title, a.score)
@@ -89,7 +100,7 @@ for a in found:
 
 Given a starting anime, follow Sequel/Prequel relations to build the full franchise chain:
 
-```python
+```py
 import pymal
 
 def build_chain(start_id):
@@ -120,7 +131,7 @@ for anime in chain:
 
 ## Rate-limit aware bulk fetcher with progress counter
 
-```python
+```py
 import pymal
 
 ids = [1, 5, 6, 19, 20, 30, 199, 269, 1735]
@@ -140,7 +151,7 @@ print(f"\nFetched {len(results)} anime")
 
 ## Persist and diff a user's anime list over time
 
-```python
+```py
 import json
 import os
 import pymal
@@ -172,3 +183,6 @@ if previous_files:
     for mid in removed:
         print(f"Removed: {previous[str(mid)]['title']}")
 ```
+
+---
+[← Prev](arm.md) · [Home](index.md)

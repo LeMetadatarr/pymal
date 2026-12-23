@@ -1,8 +1,15 @@
 # User Endpoints
+<!-- agent-hint
+covers: profiles and lists of users
+source: pymal/user.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 ## get_user_profile(username)
 
-```python
+```py
 profile = pymal.get_user_profile("Xinil")
 print(profile.username)
 print(profile.joined, profile.location)
@@ -57,7 +64,7 @@ Same shape with `reading` / `plan_to_read` / `days_read` variants.
 
 ## get_user_anime_list(username, status)
 
-```python
+```py
 entries = pymal.get_user_anime_list("Xinil")
 entries = pymal.get_user_anime_list("Xinil", status=2)
 ```
@@ -88,7 +95,7 @@ Each `AnimeListEntry` has: `mal_id`, `title`, `score` (user score, `None` if uns
 
 Streaming variant. Yields `AnimeListEntry` objects one page at a time (300 entries per page).
 
-```python
+```py
 for entry in pymal.iter_user_anime_list("Xinil", status=2):
     print(entry.title, entry.score)
 ```
@@ -99,7 +106,7 @@ Use this when memory is a concern for large lists.
 
 ## get_user_manga_list(username, status)
 
-```python
+```py
 entries = pymal.get_user_manga_list("Xinil")
 entries = pymal.get_user_manga_list("Xinil", status=1)
 ```
@@ -127,4 +134,7 @@ Streaming variant, same pattern as `iter_user_anime_list`.
 
 ## Pagination internals
 
-User lists are fetched from `https://myanimelist.net/animelist/<username>/load.json?status=<status>&offset=<offset>`. Each page returns up to 300 entries. pymal increments the offset automatically until a page returns fewer than 300 entries.
+pymal fetches user lists from `https://myanimelist.net/animelist/<username>/load.json?status=<status>&offset=<offset>`. Each page returns up to 300 entries. pymal increments the offset automatically until a page returns fewer than 300 entries.
+
+---
+[← Prev](characters_people.md) · [Home](index.md) · [Next →](models.md)

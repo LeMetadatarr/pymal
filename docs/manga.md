@@ -1,8 +1,15 @@
 # Manga Endpoints
+<!-- agent-hint
+covers: manga pages, search, lists
+source: pymal/manga.py, pymal/listing.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 ## get_manga(mal_id)
 
-```python
+```py
 manga = pymal.get_manga(2)
 print(manga.title, manga.score)
 print("Authors:", [(a.name, a.role) for a in manga.authors])
@@ -14,7 +21,7 @@ Returns `Manga`. All fields are documented in [models.md](models.md).
 
 ## search_manga(query, page, type, status)
 
-```python
+```py
 results = pymal.search_manga("berserk")
 results = pymal.search_manga("romance", page=2, type=1)
 ```
@@ -53,9 +60,9 @@ Returns `List[MangaCard]`.
 
 ## top_manga(type, page)
 
-```python
+```py
 top = pymal.top_manga()
-novels = pymal.top_manga(type="novel")
+novels = pymal.top_manga(type="novels")
 ```
 
 Returns `List[MangaCard]`.
@@ -78,39 +85,30 @@ Returns `List[MangaCard]`.
 
 ## manga_genre(genre_id, genre_name, page)
 
-```python
+```py
 action = pymal.manga_genre(1, "Action")
 page2 = pymal.manga_genre(1, "Action", page=2)
 ```
 
 Returns `List[MangaCard]`.
 
-### Manga genre IDs
+`iter_manga_genre(genre_id, genre_name="")` gives all pages of a genre. `iter_top_manga(type="all")` gives all of a top list.
 
-| ID | Genre | ID | Genre | ID | Genre |
-|----|-------|----|-------|----|-------|
-| 1 | Action | 2 | Adventure | 4 | Comedy |
-| 5 | Avant Garde | 7 | Mystery | 8 | Drama |
-| 9 | Ecchi | 10 | Fantasy | 11 | Game |
-| 13 | Historical | 14 | Horror | 15 | Kids |
-| 17 | Martial Arts | 18 | Mecha | 19 | Music |
-| 20 | Parody | 21 | Samurai | 22 | Romance |
-| 23 | School | 24 | Sci-Fi | 25 | Shoujo |
-| 26 | Girls Love | 27 | Shounen | 28 | Boys Love |
-| 29 | Space | 30 | Sports | 31 | Super Power |
-| 32 | Vampire | 35 | Harem | 36 | Slice of Life |
-| 37 | Supernatural | 38 | Military | 39 | Police |
-| 40 | Psychological | 41 | Suspense | 42 | Seinen |
-| 43 | Josei | 46 | Erotica | 47 | Adult Cast |
-| 48 | Anthropomorphic | 49 | CGDCT | 50 | Childcare |
-| 51 | Combat Sports | 52 | Delinquents | 53 | Detective |
-| 54 | Educational | 55 | Gag Humor | 56 | Gore |
-| 57 | High Stakes Game | 58 | Idols (Female) | 59 | Idols (Male) |
-| 60 | Isekai | 61 | Iyashikei | 62 | Love Polygon |
-| 64 | Mahou Shoujo | 65 | Medical | 67 | Mythology |
-| 68 | Organized Crime | 69 | Otaku Culture | 70 | Performing Arts |
-| 71 | Pets | 72 | Racing | 73 | Reincarnation |
-| 74 | Reverse Harem | 75 | Romantic Subtext | 76 | Showbiz |
-| 77 | Survival | 78 | Team Sports | 79 | Time Travel |
-| 80 | Vampire (theme) | 81 | Video Game | 82 | Visual Arts |
-| 83 | Workplace | | | | |
+## More pages and magazines
+
+| Call | Result |
+| :--- | :--- |
+| `get_manga_pictures(mal_id)` | list of image addresses |
+| `get_manga_news(mal_id)` | list of `NewsEntry` |
+| `get_magazine_manga(magazine_id, magazine_name="", page=1)` | one page of `MangaCard` |
+| `iter_magazine_manga(magazine_id, magazine_name="")` | all pages |
+
+### Manga genre ids
+
+The address of a genre on the site holds its id: `/manga/genre/58/Gore` is 58. The ids of manga and anime can differ.
+
+1 Action, 2 Adventure, 4 Comedy, 6 Mythology, 7 Mystery, 8 Drama, 9 Ecchi, 10 Fantasy, 11 Strategy Game, 13 Historical, 14 Horror, 17 Martial Arts, 18 Mecha, 20 Parody, 21 Samurai, 22 Romance, 23 School, 24 Sci-Fi, 27 Shounen, 31 Super Power, 32 Vampire, 35 Harem, 37 Supernatural, 38 Military, 39 Detective, 40 Psychological, 41 Seinen, 45 Suspense, 46 Award Winning, 48 Workplace, 50 Adult Cast, 51 Anthropomorphic, 53 Childcare, 55 Delinquents, 57 Gag Humor, 58 Gore, 59 High Stakes Game, 62 Isekai, 69 Organized Crime, 73 Reincarnation, 77 Survival, 79 Time Travel, 83 Urban Fantasy.
+
+
+---
+[← Prev](anime.md) · [Home](index.md) · [Next →](characters_people.md)

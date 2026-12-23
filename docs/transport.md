@@ -1,20 +1,31 @@
 # Transport and HTTP Configuration
+<!-- agent-hint
+covers: session, pause, errors
+source: pymal/transport.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 ## set_delay(seconds)
 
-```python
+```py
 pymal.set_delay(3.0)
 ```
 
-Sets the minimum delay between consecutive HTTP requests. The default is 1.5 seconds. MAL rate-limits scrapers and will return 429 or 403 responses if requests arrive too quickly. For bulk fetching operations, 2–3 seconds is recommended. For one-off lookups the default is usually fine.
+Sets the minimum delay between consecutive HTTP requests. The default is 1.5 seconds. MAL can answer 429 or 403 when requests come too fast. Use a longer pause for many requests.
 
-The delay is enforced globally across all pymal functions.
+The pause is for all calls of pymal, except those of [`pymal.arm`](arm.md).
+
+## Errors
+
+An HTTP error status raises the error of the HTTP library. A parser raises no error: a page that is not the expected one, such as a block page with status 200, gives empty fields or an empty list. Check for this in a long run.
 
 ---
 
 ## reset_session()
 
-```python
+```py
 pymal.reset_session()
 ```
 
@@ -24,15 +35,43 @@ Destroys the current HTTP session and forces a new one to be created on the next
 
 ## curl-cffi stealth mode
 
-Install the optional dependency:
+Install the optional dependency from your [clone](quickstart.md#install) of pymal:
 
 ```bash
-pip install pymal[stealth]
+uv pip install --prerelease=allow ".[stealth]"   # in the clone
 ```
 
-When `curl-cffi` is installed, pymal automatically uses it instead of `requests`. `curl-cffi` impersonates the TLS fingerprint of a real browser (Firefox or Chrome), which bypasses MAL's bot detection. Without stealth mode, MAL may return 403 for certain pages that inspect TLS fingerprints.
+When `curl-cffi` is installed, pymal uses it in place of `requests`, with the TLS fingerprint of a browser. It takes the first of `firefox120`, `firefox135`, `chrome124` and `chrome136` that the installed version has.
 
-pymal selects the best available browser type at session creation time. No code change is required beyond the install.
+---
+
+## PYMAL_TRANSPORT=unblock
+
+pymal then uses an `unblock_requests.CloudflareSession`. Nothing selects it except this value:
+an installed `unblock_requests` alone changes nothing.
+
+```bash
+uv pip install --prerelease=allow ".[stealth]"   # in the clone
+export PYMAL_TRANSPORT=unblock
+```
+
+Use it when MAL answers with a challenge page that the default session cannot pass. To send
+blocked pages to a [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) server, set
+`PYMAL_FLARESOLVERR_URL` and `PYMAL_FLARESOLVERR_FALLBACK=1`.
+
+Limits:
+
+- It recognises Cloudflare and Fastly challenges and generic block pages only. It is not tested
+  against a live MAL block.
+- A detected challenge raises `requests.HTTPError`, and network errors raise
+  `requests.ConnectionError` or `requests.Timeout`.
+- A proxy from the environment, `session.proxies` or `proxies=` applies. For the order and the cases
+  where a request can still go direct, see
+  [proxies in unblock_requests](https://github.com/LeMetadatarr/unblock_requests/blob/dev/docs/proxies.md).
+- The Wayback Machine is off. `PYMAL_WAYBACK_FALLBACK=1` turns it on, and a failed or blocked
+  request can then return an old archived page.
+- Without `unblock_requests`, the first request raises `ImportError`.
+- `PYMAL_FLARESOLVERR_*` and `PYMAL_WAYBACK_FALLBACK` have an effect with this value only.
 
 ---
 
@@ -40,7 +79,7 @@ pymal selects the best available browser type at session creation time. No code 
 
 pymal does not have a built-in proxy setting. Inject proxies by patching the session after creation:
 
-```python
+```py
 import pymal
 from pymal.transport import get_session
 
@@ -60,10 +99,10 @@ Call `pymal.reset_session()` before this to ensure a fresh session. Because `get
 Use `requests-cache` to cache responses to disk and avoid re-fetching pages during development:
 
 ```bash
-pip install requests-cache
+uv pip install requests-cache
 ```
 
-```python
+```py
 import requests_cache
 import pymal
 from pymal.transport import get_session
@@ -72,6 +111,9 @@ requests_cache.install_cache("mal_cache", expire_after=3600)
 session = get_session()
 ```
 
-`requests-cache` monkey-patches `requests.Session`, so it takes effect automatically. Note: this does not work when `curl-cffi` is the active session backend.
+`requests-cache` patches `requests.Session`, so it takes effect automatically. This does not work when `curl-cffi` is the active session backend.
 
-For `curl-cffi` caching, write a thin wrapper that serializes responses to disk manually and checks before calling `get_html`.
+For `curl-cffi` caching, write a wrapper that serializes responses to disk and checks the cache before it calls `get_html`.
+
+---
+[← Prev](models.md) · [Home](index.md) · [Next →](arm.md)

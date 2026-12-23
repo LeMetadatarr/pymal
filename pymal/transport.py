@@ -1,6 +1,7 @@
 """HTTP transport for myanimelist.net with optional curl-cffi stealth mode."""
 from __future__ import annotations
 
+import os
 import time
 from typing import Any, Dict, Optional
 
@@ -26,7 +27,42 @@ def set_delay(seconds: float) -> None:
     _min_delay = max(0.0, seconds)
 
 
+def _make_unblock_session() -> Any:
+    """Return a ``CloudflareSession`` that raises ``requests`` exceptions."""
+    import requests
+
+    try:
+        from unblock_requests import CloudflareSession  # type: ignore
+    except ImportError as e:
+        raise ImportError("PYMAL_TRANSPORT=unblock needs unblock_requests: "
+                          "uv pip install --prerelease=allow "
+                          "'pymal[stealth] @ git+https://github.com/LeMetadatarr/pymal'. "
+                          "The pymal package on PyPI is another project.") from e
+
+    class Session(CloudflareSession):
+        def request(self, method, url, **kwargs):
+            try:
+                return super().request(method, url, **kwargs)
+            except requests.RequestException:
+                raise
+            except OSError as e:  # curl_cffi errors
+                error = requests.Timeout if "Timeout" in type(e).__name__ else requests.ConnectionError
+                raise error(e) from e
+            except RuntimeError as e:
+                if not str(e).endswith("challenge served"):
+                    raise
+                raise requests.HTTPError(f"{e}: {url}") from e
+
+    # without an explicit mode the package reads PYMAL_TRANSPORT as its own
+    session = Session(mode="curl_cffi", env_prefix="PYMAL")
+    # pymal's User-Agent names Firefox, and the package impersonates Chrome
+    session.headers.update({k: v for k, v in _HEADERS.items() if k != "User-Agent"})
+    return session
+
+
 def _make_session() -> Any:
+    if os.environ.get("PYMAL_TRANSPORT", "").strip().lower() == "unblock":
+        return _make_unblock_session()
     try:
         import curl_cffi.requests as cffi_requests  # type: ignore
         from curl_cffi import BrowserType
