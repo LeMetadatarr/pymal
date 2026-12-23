@@ -10,7 +10,7 @@ overridden directly (cursor is the page number).
 Run it::
 
     pymal-harvest [--output DIR] [--limit N] [--delay SECS]
-    python -m harvestkit jikan_manga [--output DIR] [--limit N] [--delay SECS]
+    python -m pymal.harvest.manga [--output DIR] [--limit N] [--delay SECS]
 """
 from __future__ import annotations
 
