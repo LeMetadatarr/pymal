@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4a1](https://github.com/LeMetadatarr/pymal/tree/0.1.4a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pymal/compare/0.1.3a1...0.1.4a1)
+
+**Merged pull requests:**
+
+- fix: raise the floor of unblock\_requests to 0.4.6a1 [\#23](https://github.com/LeMetadatarr/pymal/pull/23) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.3a1](https://github.com/LeMetadatarr/pymal/tree/0.1.3a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pymal/compare/0.1.2a3...0.1.3a1)
