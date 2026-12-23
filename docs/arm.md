@@ -1,4 +1,11 @@
 # ARM cross-reference (`pymal.arm`)
+<!-- agent-hint
+covers: ids of other services
+source: pymal/arm.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 [ARM](https://arm.haglund.dev) maps a title's ID across MyAnimeList, AniList,
 AniDB, Kitsu, TheTVDB, TMDB, IMDb, and several smaller trackers. `pymal.arm`
@@ -14,7 +21,7 @@ subject to `pymal.set_delay()` and does not go through `pymal.transport`.
 
 Look up by MAL ID. Shorthand for `get_ids_by("myanimelist", str(mal_id))`.
 
-```python
+```py
 from pymal import arm
 
 ids = arm.get_ids(1)   # Cowboy Bebop
@@ -27,21 +34,19 @@ Look up by any supported source. Raises `ValueError` if `source` is not one
 of: `myanimelist`, `anilist`, `anidb`, `kitsu`, `thetvdb`, `themoviedb`,
 `imdb`, `simkl`, `livechart`, `animenewsnetwork`, `anisearch`.
 
-```python
+```py
 ids = arm.get_ids_by("anilist", "1")
 print(ids["myanimelist"])
 ```
 
-Results are cached in-process, keyed by every `(source, id)` pair the
-response covers, so a lookup by one source also warms the cache for the
-others.
+The process keeps each result. A later call with the same source and id, or with the `myanimelist`, `anilist` or `anidb` id of that result, sends no request. A failed lookup writes a warning and returns `{}`.
 
 ### `to_external_ids(arm_data)`
 
 Convert a raw ARM response dict into an `ExternalIds` dataclass
 (`pymal.models.ExternalIds`).
 
-```python
+```py
 from pymal import arm
 
 ids = arm.to_external_ids(arm.get_ids(1))
@@ -55,7 +60,7 @@ Given an `ExternalIds` instance that already has at least one of `mal_id`,
 whichever it finds first and returns the raw response dict (or `None` if
 none of those are set, or the lookup failed).
 
-```python
+```py
 from pymal.models import ExternalIds
 from pymal import arm
 
@@ -65,3 +70,6 @@ if data:
     full = arm.to_external_ids(data)
     print(full.mal_id)
 ```
+
+---
+[← Prev](transport.md) · [Home](index.md) · [Next →](recipes.md)

@@ -1,20 +1,31 @@
 # Transport and HTTP Configuration
+<!-- agent-hint
+covers: session, pause, errors
+source: pymal/transport.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 ## set_delay(seconds)
 
-```python
+```py
 pymal.set_delay(3.0)
 ```
 
-Sets the minimum delay between consecutive HTTP requests. The default is 1.5 seconds. MAL rate-limits scrapers and returns 429 or 403 responses if requests arrive too quickly. Use 2 to 3 seconds for bulk fetching. The default works for one-off lookups.
+Sets the minimum delay between consecutive HTTP requests. The default is 1.5 seconds. MAL can answer 429 or 403 when requests come too fast. Use a longer pause for many requests.
 
-The delay is enforced globally across all pymal functions.
+The pause is for all calls of pymal, except those of [`pymal.arm`](arm.md).
+
+## Errors
+
+An HTTP error status raises the error of the HTTP library. A parser raises no error: a page that is not the expected one, such as a block page with status 200, gives empty fields or an empty list. Check for this in a long run.
 
 ---
 
 ## reset_session()
 
-```python
+```py
 pymal.reset_session()
 ```
 
@@ -30,9 +41,7 @@ Install the optional dependency from your [clone](quickstart.md#install) of pyma
 uv pip install --prerelease=allow ".[stealth]"   # in the clone
 ```
 
-When `curl-cffi` is installed, pymal uses it instead of `requests`. `curl-cffi` impersonates the TLS fingerprint of a real browser (Firefox or Chrome), which bypasses MAL's bot detection. Without stealth mode, MAL can return 403 for pages that inspect TLS fingerprints.
-
-pymal selects the best available browser type at session creation time. The install is the only change you need to make.
+When `curl-cffi` is installed, pymal uses it in place of `requests`, with the TLS fingerprint of a browser. It takes the first of `firefox120`, `firefox135`, `chrome124` and `chrome136` that the installed version has.
 
 ---
 
@@ -70,7 +79,7 @@ Limits:
 
 pymal does not have a built-in proxy setting. Inject proxies by patching the session after creation:
 
-```python
+```py
 import pymal
 from pymal.transport import get_session
 
@@ -90,10 +99,10 @@ Call `pymal.reset_session()` before this to ensure a fresh session. Because `get
 Use `requests-cache` to cache responses to disk and avoid re-fetching pages during development:
 
 ```bash
-pip install requests-cache
+uv pip install requests-cache
 ```
 
-```python
+```py
 import requests_cache
 import pymal
 from pymal.transport import get_session
@@ -107,4 +116,4 @@ session = get_session()
 For `curl-cffi` caching, write a wrapper that serializes responses to disk and checks the cache before it calls `get_html`.
 
 ---
-[← Data models](models.md) · [Home](../README.md) · [Recipes →](recipes.md)
+[← Prev](models.md) · [Home](index.md) · [Next →](arm.md)

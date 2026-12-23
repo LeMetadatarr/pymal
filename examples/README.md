@@ -13,10 +13,11 @@ All scripts need pymal, installed [from a clone](../docs/quickstart.md#install).
 | `top_anime.py` | Print top 10 for all anime, airing, movies, and TV — formatted table with rank, title, score, members |
 | `top_manga.py` | Print top 10 for all manga, manga-only, and novels |
 | `seasonal_anime.py` | Fetch 2025 spring season, group by type (TV/Movie/ONA/OVA), print each group sorted by score |
-| `season_schedule.py` | Fetch the weekly broadcast schedule, group by day |
+| `season_schedule.py` | Fetch the schedule page, print 30 titles by score |
 | `user_profile.py` | Fetch profile for "Xinil", print all fields, anime/manga stats, and all favorite categories |
 | `user_anime_list.py` | Fetch anime list for "Xinil", print first 20 entries with status and score, compute average score |
 | `user_manga_list.py` | Same for manga list |
+| `user_list.py` | Fetch a profile and an anime list, print the counts and the first 5 entries. Takes a username as argument |
 | `watchlist_exporter.py` | Fetch full anime list for "Xinil", export to JSON and CSV, show counts per status |
 | `top250_gaps.py` | Compare a user's watched anime against the top 250 to find unseen entries |
 | `franchise_map.py` | Starting from an anime ID, follow Sequel/Prequel/related links to map a full franchise |

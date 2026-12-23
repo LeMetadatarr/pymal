@@ -1,8 +1,15 @@
 # Characters and People Endpoints
+<!-- agent-hint
+covers: characters and people
+source: pymal/character.py, pymal/people.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: index.md
+-->
 
 ## get_character(mal_id)
 
-```python
+```py
 char = pymal.get_character(1)
 print(char.name, char.japanese_name)
 print(char.about[:200])
@@ -36,7 +43,7 @@ Each `VoiceActorEntry` has: `name`, `url`, `image_url`, `language`.
 
 ## get_person(mal_id)
 
-```python
+```py
 person = pymal.get_person(1)
 print(person.name)
 for role in person.va_roles[:5]:
@@ -68,9 +75,15 @@ Each `StaffAnimeRole` has: `anime_title`, `anime_url`, `role`.
 
 ---
 
+## Pictures
+
+`get_character_pictures(mal_id)` and `get_person_pictures(mal_id)` give lists of image addresses.
+
+---
+
 ## search_characters(query)
 
-```python
+```py
 results = pymal.search_characters("naruto")
 for card in results[:5]:
     print(card.mal_id, card.name, card.favorites)
@@ -82,7 +95,7 @@ Returns `List[CharacterCard]`. Call `.get()` on any card to fetch the full `Char
 
 ## search_people(query)
 
-```python
+```py
 results = pymal.search_people("Hayao Miyazaki")
 for card in results[:5]:
     print(card.mal_id, card.name)
@@ -92,4 +105,4 @@ person = results[0].get()
 Returns `List[PersonCard]`. Call `.get()` on any card to fetch the full `Person`.
 
 ---
-[← Manga endpoints](manga.md) · [Home](../README.md) · [User endpoints →](user.md)
+[← Prev](manga.md) · [Home](index.md) · [Next →](user.md)

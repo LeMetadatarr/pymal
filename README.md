@@ -1,102 +1,90 @@
 # pymal
+<!-- agent-hint
+covers: what the package does, install, one example, links
+source: pymal/__init__.py, pymal/transport.py, pyproject.toml
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: docs/index.md
+-->
 
-pymal is a Python client for [myanimelist.net](https://myanimelist.net) (MAL). It scrapes public HTML pages and the undocumented list JSON endpoints. It needs no API key.
+pymal reads [MyAnimeList](https://myanimelist.net). It parses the public pages of anime, manga, characters, people and users, and reads the JSON of user lists. It needs no API key.
 
 ## Install
 
-Install from a clone. Do not install `pymal` from PyPI: that is another project.
+Python 3.11 or later. Do not install `pymal` from PyPI: that is another project.
 
 ```bash
 git clone https://github.com/LeMetadatarr/pymal
 cd pymal
 uv venv
 source .venv/bin/activate
-uv pip install --prerelease=allow .
-uv pip install --prerelease=allow ".[stealth]"   # optional: adds curl-cffi browser impersonation
+uv pip install --prerelease=allow ".[stealth]"
 ```
 
-`PYMAL_TRANSPORT=unblock` selects `unblock_requests.CloudflareSession`. It is off unless you set
-this value. See [docs/transport.md](docs/transport.md).
+The extra `stealth` adds `curl-cffi`. With `PYMAL_TRANSPORT=unblock`, requests go through `unblock_requests`: see [transport](docs/transport.md).
 
-## Quick start
+## Use
 
-```python
+This code sends requests to MyAnimeList.
+
+```py
 import pymal
 
-# Search
-results = pymal.search_anime("cowboy bebop")
-anime = results[0].get()          # fetch full detail
+card = pymal.search_anime("cowboy bebop")[0]
+anime = card.get()
 print(anime.title, anime.score)
 
-# Top lists
-for card in pymal.top_anime(type="tv"):
+for card in pymal.top_anime(type="tv")[:5]:
     print(card.title)
-
-# Seasonal
-for card in pymal.seasonal_anime(2024, "spring"):
-    print(card.title, card.type)
-
-# User lists
-for entry in pymal.iter_user_anime_list("Xinil"):
-    print(entry.title, entry.status_label)
 ```
 
-See [docs/quickstart.md](docs/quickstart.md) for a longer walkthrough and common gotchas.
+The pause between requests is 1.5 seconds. `pymal.set_delay(seconds)` changes it.
 
-## Rate limiting
+## Without the network
 
-MAL blocks scrapers that send too many requests. The default delay between requests is **1.5 seconds**.
+The converter of the [ARM](docs/arm.md) reply works on a `dict`. This one is made up.
 
 ```python
-pymal.set_delay(2.0)   # increase if you get 429 responses
+from pymal import arm
+
+ids = arm.to_external_ids({"myanimelist": 1, "imdb": "tt0000001", "kitsu": 2})
+print(ids.mal_id, ids.imdb, ids.extra)
 ```
 
-## Covered endpoints
-
-| Category | Functions |
-|---|---|
-| Anime | `get_anime`, `get_anime_episodes`, `get_anime_reviews`, `get_anime_recommendations` |
-| Manga | `get_manga` |
-| Character | `get_character` |
-| People | `get_person` |
-| Search | `search_anime`, `search_manga`, `search_characters`, `search_people` |
-| Listings | `top_anime`, `top_manga`, `seasonal_anime`, `season_schedule`, `anime_genre`, `manga_genre` |
-| User | `get_user_profile`, `get_user_anime_list`, `get_user_manga_list`, `iter_user_anime_list`, `iter_user_manga_list` |
+```text
+1 tt0000001 {'kitsu': '2'}
+```
 
 ## Documentation
 
-- [Quickstart](docs/quickstart.md)
-- [Anime endpoints](docs/anime.md)
-- [Manga endpoints](docs/manga.md)
-- [Characters and people endpoints](docs/characters_people.md)
-- [User endpoints](docs/user.md)
-- [Data models](docs/models.md)
-- [Transport and HTTP configuration](docs/transport.md)
-- [ARM cross-reference](docs/arm.md)
-- [Recipes](docs/recipes.md)
+| Page | Content |
+| :--- | :--- |
+| [Index](docs/index.md) | The reading order |
+| [Quickstart](docs/quickstart.md) | first calls |
+| [Anime](docs/anime.md) | anime pages, search, lists |
+| [Manga](docs/manga.md) | manga pages, search, lists |
+| [Characters and people](docs/characters_people.md) | characters and people |
+| [Users](docs/user.md) | profiles and lists of users |
+| [Models](docs/models.md) | fields of the models |
+| [Transport](docs/transport.md) | session, pause, errors |
+| [Ids of other services](docs/arm.md) | ids of other services |
+| [Recipes](docs/recipes.md) | longer tasks |
 
-## Bulk harvesting (optional)
+[`examples/`](examples/) has scripts.
 
-`pymal` itself is a query client — it fetches one anime, one manga, one page at
-a time. For a full manga catalogue dump (complementing the anime dataset
-already covered by `examples/build_hf_dataset.py`), install the `harvest`
-extra, which adds a resumable bulk scraper built on
-[harvestkit](https://github.com/LeMetadatarr/harvestkit):
+## Manga catalogue
+
+The extra `harvest` adds the command `pymal-harvest`. It reads the manga catalogue of the [Jikan](https://api.jikan.moe) v4 API into a JSON Lines file, and continues after a stop. It takes `--output`, `--limit` and `--delay`. `--output` is a folder. The default is `~/.cache/metadatarr/scrapers`. It uses [harvestkit](https://github.com/LeMetadatarr/harvestkit).
 
 ```bash
-uv pip install --prerelease=allow ".[harvest]"   # in the clone
-pymal-harvest                 # or: python -m harvestkit jikan_manga
+uv pip install --prerelease=allow ".[harvest]"
+pymal-harvest --limit 100
 ```
 
-This walks the Jikan v4 manga endpoint end to end and writes a JSONL manga
-dataset (raw Jikan schema: `mal_id`, `title`, `genres`, `score`, ...) with
-resume-on-restart checkpointing. It is not part of the base install.
+## Terms
 
-## Related projects
+You are responsible for the terms of MyAnimeList.
 
-- [LeMetadatarr/pyimdb](https://github.com/LeMetadatarr/pyimdb): client for IMDb, in the same `clients/video` group.
-- [LeMetadatarr/tutubo](https://github.com/LeMetadatarr/tutubo): client for YouTube, built on the same transport pattern.
-
-## License
+## Licence
 
 Apache-2.0.
