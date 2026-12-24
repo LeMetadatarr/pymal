@@ -32,7 +32,6 @@ def answer(monkeypatch):
     return set_page
 
 
-@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception, reason="pymal#25")
 @pytest.mark.parametrize("status", [200, 202])
 @pytest.mark.parametrize("find", SEARCHES)
 def test_a_page_without_results_block_raises(answer, find, status):
@@ -41,7 +40,6 @@ def test_a_page_without_results_block_raises(answer, find, status):
         find("X")
 
 
-@pytest.mark.xfail(strict=True, raises=requests.HTTPError, reason="pymal#25")
 @pytest.mark.parametrize("find", SEARCHES)
 def test_the_404_page_of_a_search_without_match_is_an_empty_answer(answer, find):
     answer(404, NO_TITLES)

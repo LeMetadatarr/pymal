@@ -19,7 +19,7 @@ The pause is for all calls of pymal, except those of [`pymal.arm`](arm.md).
 
 ## Errors
 
-An HTTP error status raises the error of the HTTP library. A parser raises no error: a page that is not the expected one, such as a block page with status 200, gives empty fields or an empty list. Check for this in a long run.
+An HTTP error status raises the error of the HTTP library. A parser raises no error: a page that is not the expected one, such as a block page with status 200, gives empty fields or an empty list. Check for this in a long run. `search_anime()` and `search_manga()` do this check: they raise `ValueError` for such a page, and give an empty list for a search without match.
 
 ---
 
