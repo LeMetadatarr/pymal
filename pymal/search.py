@@ -1,7 +1,7 @@
 """Search functions for anime, manga, characters, and people."""
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Callable, List
 from urllib.parse import quote_plus
 
 from pymal._parse import (
@@ -12,6 +12,25 @@ from pymal._parse import (
 )
 from pymal.models import AnimeCard, CharacterCard, MangaCard, PersonCard
 from pymal.transport import BASE_URL, get_html
+
+_NO_TITLES = "No titles that matched your query were found"
+
+
+def _title_rows(url: str, parse: Callable[[str], List[dict]]) -> List[dict]:
+    """The rows of a title search. MyAnimeList says in the page that no title
+    matched, and mostly sends that page with status 404. A page with neither
+    rows nor that sentence raises ``ValueError``."""
+    try:
+        html = get_html(url)
+    except OSError as exc:  # the HTTP errors of requests and curl_cffi
+        response = getattr(exc, "response", None)
+        if getattr(response, "status_code", None) != 404 or _NO_TITLES not in response.text:
+            raise
+        return []
+    rows = parse(html)
+    if not rows and _NO_TITLES not in html:
+        raise ValueError(f"not a MyAnimeList search page: {url}")
+    return rows
 
 
 def search_anime(
@@ -26,8 +45,7 @@ def search_anime(
         f"{BASE_URL}/anime.php?q={quote_plus(query)}"
         f"&type={type}&score={score}&status={status}&p={offset}"
     )
-    html = get_html(url)
-    raw = parse_anime_search(html)
+    raw = _title_rows(url, parse_anime_search)
     return [
         AnimeCard(
             mal_id=r["mal_id"], title=r["title"], url=r["url"],
@@ -50,8 +68,7 @@ def search_manga(
         f"{BASE_URL}/manga.php?q={quote_plus(query)}"
         f"&type={type}&status={status}&p={offset}"
     )
-    html = get_html(url)
-    raw = parse_manga_search(html)
+    raw = _title_rows(url, parse_manga_search)
     return [
         MangaCard(
             mal_id=r["mal_id"], title=r["title"], url=r["url"],

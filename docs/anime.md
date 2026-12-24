@@ -64,7 +64,7 @@ results = pymal.search_anime("cowboy bebop")
 results = pymal.search_anime("action", page=2, type=1, status=2)
 ```
 
-Returns `List[AnimeCard]`.
+Returns `List[AnimeCard]`. No result gives an empty list. A page that is not a search page, such as a challenge page, raises `ValueError`. For other errors, see [Errors](transport.md#errors).
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|

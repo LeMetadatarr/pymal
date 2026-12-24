@@ -26,7 +26,7 @@ results = pymal.search_manga("berserk")
 results = pymal.search_manga("romance", page=2, type=1)
 ```
 
-Returns `List[MangaCard]`.
+Returns `List[MangaCard]`. No result gives an empty list. A page that is not a search page, such as a challenge page, raises `ValueError`. For other errors, see [Errors](transport.md#errors).
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
